@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: swstarter-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: swstarter
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - swstarter-network
+
+  backend:
+    build:
+      context: ./BE/swstarter
+      dockerfile: Dockerfile
+    container_name: swstarter-backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: swstarter
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    volumes:
+      - ./BE/swstarter:/var/www/html
+    networks:
+      - swstarter-network
+
+  frontend:
+    build:
+      context: ./FE/swstarter
+      dockerfile: Dockerfile
+    container_name: swstarter-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - swstarter-network
+
+volumes:
+  mysql_data:
+
+networks:
+  swstarter-network:
+    driver: bridge
